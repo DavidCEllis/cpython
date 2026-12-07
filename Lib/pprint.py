@@ -203,7 +203,7 @@ class PrettyPrinter:
         if len(rep) > max_width:
             p = self._dispatch.get(type(object).__repr__, None)
             # Lazy import to improve module import time
-            from dataclasses import is_dataclass, is_dataclass_method
+            from dataclasses import is_dataclass, generated_for_dataclass
 
             if p is not None:
                 context[objid] = 1
@@ -212,7 +212,7 @@ class PrettyPrinter:
                 return
             elif (is_dataclass(object) and
                   not isinstance(object, type) and
-                  is_dataclass_method(getattr(object, "__repr__", None))):
+                  generated_for_dataclass(getattr(object, "__repr__", None))):
                 context[objid] = 1
                 self._pprint_dataclass(object, stream, indent, allowance, context, level + 1)
                 del context[objid]
