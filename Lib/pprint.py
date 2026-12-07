@@ -212,7 +212,7 @@ class PrettyPrinter:
                 return
             elif (is_dataclass(object) and
                   not isinstance(object, type) and
-                  generated_for_dataclass(getattr(object, "__repr__", None))):
+                  generated_for_dataclass(getattr(object, "__repr__", None)) is type(object)):
                 context[objid] = 1
                 self._pprint_dataclass(object, stream, indent, allowance, context, level + 1)
                 del context[objid]
