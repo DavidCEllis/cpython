@@ -212,9 +212,9 @@ class PrettyPrinter:
                 return
             elif (is_dataclass(object) and
                   not isinstance(object, type) and
-                  generated_for_dataclass(getattr(object, "__repr__", None)) is type(object)):
+                  (target_cls := generated_for_dataclass(getattr(object, "__repr__", None)))):
                 context[objid] = 1
-                self._pprint_dataclass(object, stream, indent, allowance, context, level + 1)
+                self._pprint_dataclass(object, stream, indent, allowance, context, level + 1, target_cls)
                 del context[objid]
                 return
         stream.write(rep)
@@ -257,7 +257,7 @@ class PrettyPrinter:
         elif self._indent_per_level > 1:
             write((self._indent_per_level - 1) * " ")
 
-    def _pprint_dataclass(self, object, stream, indent, allowance, context, level):
+    def _pprint_dataclass(self, object, stream, indent, allowance, context, level, repr_cls):
         # Lazy import to improve module import time
         from dataclasses import fields as dataclass_fields
 
@@ -266,7 +266,7 @@ class PrettyPrinter:
             indent += self._indent_per_level
         else:
             indent += len(cls_name) + 1
-        items = [(f.name, getattr(object, f.name)) for f in dataclass_fields(object) if f.repr]
+        items = [(f.name, getattr(object, f.name)) for f in dataclass_fields(repr_cls) if f.repr]
         stream.write(self._format_block_start(cls_name + '(', indent))
         self._format_namespace_items(items, stream, indent, allowance, context, level)
         stream.write(self._format_block_end(')', indent - self._indent_per_level))
