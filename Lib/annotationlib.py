@@ -761,6 +761,9 @@ def call_annotate_function(
             annotate(Format.VALUE_WITH_FAKE_GLOBALS)
         except NotImplementedError:
             # Both STRING and VALUE_WITH_FAKE_GLOBALS are not implemented: fallback to VALUE
+            if _is_evaluate:
+                ann = annotate(Format.VALUE)
+                return ann if isinstance(ann, str) else type_repr(ann)
             return annotations_to_string(annotate(Format.VALUE))
         except Exception:
             pass

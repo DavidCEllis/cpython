@@ -1497,6 +1497,25 @@ class TestCallEvaluateFunction(unittest.TestCase):
             False,
         )
 
+    def test_custom_value_only_evaluate_function(self):
+        # Test that FORWARDREF and STRING calls to an evaluate function that only
+        # supports VALUE annotations produce the expected result
+
+        def evaluate(format, /):
+            if format == format.VALUE:
+                return str
+            raise NotImplementedError(format)
+
+        self.assertIs(
+            annotationlib.call_evaluate_function(evaluate, format=Format.FORWARDREF),
+            str,
+        )
+
+        self.assertEqual(
+            annotationlib.call_evaluate_function(evaluate, format=Format.STRING),
+            "str",
+        )
+
 
 class TestCallAnnotateFunction(unittest.TestCase):
     # Tests for user defined annotate functions.
